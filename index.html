@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="A simple place to save and organize your bookmarks."
+  >
+  <title>Bookmark Manager</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Bookmark Manager home">
+        <span class="brand-icon" aria-hidden="true">B</span>
+        <span>Bookmark Manager</span>
+      </a>
+      <p class="header-note">Your useful links, organized.</p>
+    </header>
+
+    <section class="welcome-section" aria-labelledby="pageTitle">
+      <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+      <h1 id="pageTitle">Keep the good links close.</h1>
+      <p class="welcome-copy">
+        Save websites you want to revisit and keep them organized in one place.
+      </p>
+    </section>
+
+    <section class="workspace" aria-label="Manage bookmarks">
+      <section class="panel add-panel" aria-labelledby="addBookmarkTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ADD A LINK</p>
+            <h2 id="addBookmarkTitle">Save a bookmark</h2>
+          </div>
+        </div>
+
+        <form id="bookmarkForm">
+          <label for="bookmarkTitle">Name</label>
+          <input
+            id="bookmarkTitle"
+            name="title"
+            type="text"
+            maxlength="100"
+            placeholder="Example: A useful design guide"
+            required
+          >
+
+          <label for="bookmarkUrl">Website address</label>
+          <input
+            id="bookmarkUrl"
+            name="url"
+            type="url"
+            placeholder="https://example.com"
+            required
+          >
+
+          <label for="bookmarkCategory">Category</label>
+          <select id="bookmarkCategory" name="category">
+            <option value="General">General</option>
+            <option value="Work">Work</option>
+            <option value="Learning">Learning</option>
+            <option value="Inspiration">Inspiration</option>
+          </select>
+
+          <button class="primary-button" type="submit">
+            Save bookmark
+          </button>
+
+          <p
+            class="form-message"
+            id="formMessage"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </section>
+
+      <section class="library-section" aria-labelledby="libraryTitle">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">YOUR COLLECTION</p>
+            <h2 id="libraryTitle">All bookmarks</h2>
+          </div>
+          <p id="bookmarkCount" class="bookmark-count">0 bookmarks</p>
+        </div>
+
+        <div id="bookmarkList" class="bookmark-grid">
+          <!-- JavaScript will add saved bookmark cards here. -->
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <span class="empty-icon" aria-hidden="true">↗</span>
+          <h3>Your collection starts here</h3>
+          <p>Add a bookmark above and it will appear in this space.</p>
+        </div>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <p>Saved in this browser on this device.</p>
+    </footer>
+  </main>
+</body>
+</html>

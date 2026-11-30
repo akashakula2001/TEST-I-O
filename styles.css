@@ -1,0 +1,411 @@
+/* ---------- Base styles ---------- */
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  color: #202b2a;
+  background: #f5f7f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --ink: #202b2a;
+  --muted: #73807b;
+  --line: #e5eae5;
+  --surface: #ffffff;
+  --green: #34745e;
+  --green-dark: #285b49;
+  --green-soft: #eaf3ed;
+  --shadow: 0 14px 38px rgb(34 55 44 / 6%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Page layout ---------- */
+
+.app-shell {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 28px 0 22px;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--green);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.header-note,
+.site-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.welcome-section {
+  max-width: 650px;
+  padding: 52px 0 34px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.welcome-section h1 {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.welcome-copy {
+  max-width: 490px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ---------- Form and bookmark collection ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.panel {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.panel-heading {
+  margin-bottom: 20px;
+}
+
+.panel-heading .eyebrow,
+.library-heading .eyebrow {
+  margin-bottom: 6px;
+}
+
+.panel-heading h2,
+.library-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+#bookmarkForm label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #3d4945;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#bookmarkForm input,
+#bookmarkForm select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dce3dd;
+  border-radius: 9px;
+  outline: none;
+  background: #fcfdfb;
+  color: var(--ink);
+  font-size: 13px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+#bookmarkForm input::placeholder {
+  color: #a3ada7;
+}
+
+#bookmarkForm input:focus,
+#bookmarkForm select:focus {
+  border-color: #6fa58d;
+  box-shadow: 0 0 0 3px rgb(52 116 94 / 12%);
+}
+
+.primary-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 19px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--green);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.primary-button:hover {
+  transform: translateY(-1px);
+  background: var(--green-dark);
+}
+
+.primary-button:focus-visible,
+.brand:focus-visible,
+.bookmark-actions button:focus-visible {
+  outline: 3px solid rgb(52 116 94 / 35%);
+  outline-offset: 3px;
+}
+
+.form-message {
+  min-height: 16px;
+  margin: 10px 0 0;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.library-section {
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.library-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+
+.bookmark-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bookmark-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+/* These styles will be used by the bookmark cards created in app.js. */
+.bookmark-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 5px 18px rgb(34 55 44 / 4%);
+}
+
+.bookmark-card-top,
+.bookmark-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bookmark-category {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.bookmark-title {
+  margin: 13px 0 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bookmark-url {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-url:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+
+.bookmark-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.bookmark-actions button {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: #5d6964;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bookmark-actions button:hover {
+  border-color: #cbd8cf;
+  background: #f8faf8;
+}
+
+.bookmark-actions .delete-button {
+  color: #a34a4a;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 235px;
+  align-content: center;
+  justify-items: center;
+  padding: 28px;
+  border: 1px dashed #cfd9d1;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 55%);
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 20px;
+}
+
+.empty-state h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.empty-state p {
+  max-width: 260px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.site-footer {
+  margin-top: 35px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .add-panel {
+    order: 0;
+  }
+
+  .library-section {
+    order: 1;
+  }
+
+  .bookmark-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .app-shell {
+    width: min(100% - 28px, 1120px);
+    padding-top: 18px;
+  }
+
+  .header-note {
+    max-width: 130px;
+    text-align: right;
+  }
+
+  .welcome-section {
+    padding: 38px 0 25px;
+  }
+
+  .welcome-copy {
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .bookmark-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .library-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
