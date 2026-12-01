@@ -75,49 +75,21 @@ renderBookmarks();
 if (searchInput) {
   searchInput.addEventListener("input", (event) => {
     searchQuery = event.target.value;
-    updateClearSearchButton();
     renderBookmarks();
   });
 }
 
-if (clearSearchButton) {
-  clearSearchButton.addEventListener("click", () => {
-    clearSearch();
-  });
-}
-
-// Support clear buttons inside the query-empty state or dynamically matched elements.
-document.addEventListener("click", (event) => {
-  if (
-    event.target &&
-    (event.target.id === "clearSearchBtn" ||
-      event.target.closest("#clearSearchBtn") ||
-      event.target.id === "resetSearchBtn" ||
-      event.target.closest("#resetSearchBtn"))
-  ) {
-    clearSearch();
-  }
-});
-
-function clearSearch() {
+function handleClearSearch() {
   searchQuery = "";
   if (searchInput) {
     searchInput.value = "";
     searchInput.focus();
   }
-  updateClearSearchButton();
   renderBookmarks();
 }
 
-function updateClearSearchButton() {
-  const hasQuery = searchQuery.trim().length > 0;
-  const clearBtn =
-    document.getElementById("clearSearchBtn") ||
-    clearSearchButton;
-
-  if (clearBtn) {
-    clearBtn.hidden = !hasQuery;
-  }
+if (clearSearchButton) {
+  clearSearchButton.addEventListener("click", handleClearSearch);
 }
 
 function loadBookmarks() {
@@ -214,12 +186,55 @@ function createBookmarkId() {
 }
 
 function showMessage(message, isError = false) {
-  if (!formMessage) return;
   formMessage.textContent = message;
   formMessage.classList.toggle("error", isError);
 }
 
-function createBookmarkNode(bookmark) {
+function renderBookmarks() {
+  const filteredBookmarks = getFilteredBookmarks();
+
+  // Clear the old cards before drawing the current filtered list.
+  bookmarkList.replaceChildren();
+
+  filteredBookmarks.forEach((bookmark) => {
+    bookmarkList.appendChild(createBookmarkCard(bookmark));
+  });
+
+  const count = filteredBookmarks.length;
+  bookmarkCount.textContent =
+    count === 1 ? "1 bookmark" : `${count} bookmarks`;
+
+  const hasTotalBookmarks = bookmarks.length > 0;
+  const hasMatches = filteredBookmarks.length > 0;
+
+  if (emptyState) {
+    emptyState.hidden = hasTotalBookmarks;
+  }
+
+  const searchEmptyElement =
+    searchEmptyState ||
+    document.getElementById("searchEmptyState") ||
+    document.getElementById("noResultsState") ||
+    document.getElementById("searchNoResults") ||
+    document.getElementById("emptySearchState");
+
+  if (searchEmptyElement) {
+    searchEmptyElement.hidden = !hasTotalBookmarks || hasMatches;
+  }
+
+  const activeClearBtn =
+    clearSearchButton ||
+    document.getElementById("clearSearchBtn") ||
+    document.getElementById("clearSearch") ||
+    document.getElementById("clearSearchButton") ||
+    document.getElementById("searchClear");
+
+  if (activeClearBtn) {
+    activeClearBtn.hidden = searchQuery.length === 0;
+  }
+}
+
+function createBookmarkCard(bookmark) {
   const card = document.createElement("article");
   card.className = "bookmark-card";
 
@@ -261,62 +276,6 @@ function createBookmarkNode(bookmark) {
   card.append(topRow, title, link, actions);
 
   return card;
-}
-
-function createBookmarkCard(bookmark) {
-  return createBookmarkNode(bookmark);
-}
-
-function renderBookmarkList(filteredBookmarks) {
-  if (!bookmarkList) return;
-  bookmarkList.replaceChildren();
-
-  filteredBookmarks.forEach((bookmark) => {
-    bookmarkList.appendChild(createBookmarkNode(bookmark));
-  });
-}
-
-function updateCounterDisplay(count, totalCount = bookmarks.length) {
-  const text = count === 1 ? "1 bookmark" : `${count} bookmarks`;
-  if (bookmarkCount) {
-    bookmarkCount.textContent = text;
-  }
-
-  const searchCount =
-    document.getElementById("searchCount") ||
-    document.getElementById("searchResultCount") ||
-    document.getElementById("searchResultsCount");
-  if (searchCount) {
-    searchCount.textContent = text;
-  }
-}
-
-function toggleEmptyStates(totalCount, filteredCount) {
-  const hasTotalBookmarks = totalCount > 0;
-  const hasMatches = filteredCount > 0;
-
-  if (emptyState) {
-    emptyState.hidden = hasTotalBookmarks;
-  }
-
-  const searchEmptyElement =
-    searchEmptyState ||
-    document.getElementById("searchEmptyState") ||
-    document.getElementById("noResultsState") ||
-    document.getElementById("searchNoResults") ||
-    document.getElementById("emptySearchState");
-
-  if (searchEmptyElement) {
-    searchEmptyElement.hidden = !hasTotalBookmarks || hasMatches;
-  }
-}
-
-function renderBookmarks() {
-  const filteredBookmarks = getFilteredBookmarks();
-  renderBookmarkList(filteredBookmarks);
-  updateCounterDisplay(filteredBookmarks.length, bookmarks.length);
-  toggleEmptyStates(bookmarks.length, filteredBookmarks.length);
-  updateClearSearchButton();
 }
 
 bookmarkForm.addEventListener("submit", (event) => {
