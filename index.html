@@ -86,7 +86,34 @@
             <p class="eyebrow">YOUR COLLECTION</p>
             <h2 id="libraryTitle">All bookmarks</h2>
           </div>
-          <p id="bookmarkCount" class="bookmark-count">0 bookmarks</p>
+          <p id="bookmarkCount" class="bookmark-count" aria-live="polite" aria-atomic="true">0 bookmarks</p>
+        </div>
+
+        <form id="searchForm" class="search-form" role="search" onsubmit="event.preventDefault();">
+          <label for="searchInput" class="search-label">Search bookmarks</label>
+          <div class="search-input-wrapper">
+            <input
+              id="searchInput"
+              name="search"
+              type="search"
+              placeholder="Search bookmarks by title or URL..."
+              autocomplete="off"
+              aria-describedby="bookmarkCount"
+            >
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="clear-search-btn"
+              aria-label="Clear search query"
+              hidden
+            >&times;</button>
+          </div>
+        </form>
+
+        <div id="searchEmptyState" class="empty-state search-empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <h3>No matching bookmarks</h3>
+          <p>No bookmarks match your search query. Try searching for a different keyword or URL.</p>
         </div>
 
         <div id="bookmarkList" class="bookmark-grid">
