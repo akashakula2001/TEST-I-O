@@ -2,7 +2,6 @@
 const STORAGE_KEY = "bookmark-manager.bookmarks.v1";
 
 const DEFAULT_BOOKMARKS = [
-    
   {
     id: "default-google",
     title: "Google",
@@ -34,7 +33,6 @@ const DEFAULT_BOOKMARKS = [
     category: "General",
   },
 ];
-localStorage.removeItem(STORAGE_KEY);
 
 // Connect JavaScript to the elements in index.html.
 const bookmarkForm = document.getElementById("bookmarkForm");
@@ -46,11 +44,53 @@ const bookmarkCount = document.getElementById("bookmarkCount");
 const emptyState = document.getElementById("emptyState");
 const formMessage = document.getElementById("formMessage");
 
+// Search and filtering DOM elements.
+const searchInput =
+  document.getElementById("searchInput") ||
+  document.getElementById("searchBookmarks") ||
+  document.getElementById("bookmarkSearch");
+
+const searchEmptyState =
+  document.getElementById("searchEmptyState") ||
+  document.getElementById("noResultsState") ||
+  document.getElementById("searchNoResults") ||
+  document.getElementById("emptySearchState");
+
+const clearSearchButton =
+  document.getElementById("clearSearchBtn") ||
+  document.getElementById("clearSearch") ||
+  document.getElementById("clearSearchButton") ||
+  document.getElementById("searchClear");
+
+// In-memory query state for filtering bookmarks.
+let searchQuery = "";
+
 // Load any bookmarks saved by this browser.
 let bookmarks = loadBookmarks();
 
 // Draw the saved bookmarks when the page opens.
 renderBookmarks();
+
+// Attach listeners for interactive search and clear actions.
+if (searchInput) {
+  searchInput.addEventListener("input", (event) => {
+    searchQuery = event.target.value;
+    renderBookmarks();
+  });
+}
+
+function handleClearSearch() {
+  searchQuery = "";
+  if (searchInput) {
+    searchInput.value = "";
+    searchInput.focus();
+  }
+  renderBookmarks();
+}
+
+if (clearSearchButton) {
+  clearSearchButton.addEventListener("click", handleClearSearch);
+}
 
 function loadBookmarks() {
   try {
@@ -71,14 +111,69 @@ function loadBookmarks() {
   }
 }
 
-function saveBookmarks() {
+function persistBookmarks(itemsToPersist = bookmarks) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(itemsToPersist));
     return true;
   } catch (error) {
     showMessage("Could not save bookmarks in this browser.", true);
     return false;
   }
+}
+
+// Preserve backwards compatibility for callers expecting saveBookmarks.
+function saveBookmarks() {
+  return persistBookmarks(bookmarks);
+}
+
+function getFilteredBookmarks() {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  if (!normalizedQuery) {
+    return bookmarks;
+  }
+
+  return bookmarks.filter((bookmark) => {
+    const title = (bookmark.title || "").toLowerCase();
+    const url = (bookmark.url || "").toLowerCase();
+    return title.includes(normalizedQuery) || url.includes(normalizedQuery);
+  });
+}
+
+function addBookmarkAndRefresh(newBookmark) {
+  const bookmarkRecord = {
+    ...newBookmark,
+    id: newBookmark.id || createBookmarkId(),
+  };
+
+  const previousBookmarks = bookmarks;
+  bookmarks = [bookmarkRecord, ...bookmarks];
+
+  if (!persistBookmarks(bookmarks)) {
+    bookmarks = previousBookmarks;
+    return false;
+  }
+
+  renderBookmarks();
+  return true;
+}
+
+function deleteBookmarkAndRefresh(bookmarkId) {
+  const previousBookmarks = bookmarks;
+  bookmarks = bookmarks.filter((bookmark) => bookmark.id !== bookmarkId);
+
+  if (!persistBookmarks(bookmarks)) {
+    // Keep displayed and stored list unchanged if saving failed.
+    bookmarks = previousBookmarks;
+    return false;
+  }
+
+  renderBookmarks();
+  showMessage("Bookmark removed.");
+  return true;
+}
+
+function removeBookmark(bookmarkId) {
+  return deleteBookmarkAndRefresh(bookmarkId);
 }
 
 function createBookmarkId() {
@@ -96,18 +191,47 @@ function showMessage(message, isError = false) {
 }
 
 function renderBookmarks() {
-  // Clear the old cards before drawing the current saved list.
+  const filteredBookmarks = getFilteredBookmarks();
+
+  // Clear the old cards before drawing the current filtered list.
   bookmarkList.replaceChildren();
 
-  bookmarks.forEach((bookmark) => {
+  filteredBookmarks.forEach((bookmark) => {
     bookmarkList.appendChild(createBookmarkCard(bookmark));
   });
 
-  const count = bookmarks.length;
+  const count = filteredBookmarks.length;
   bookmarkCount.textContent =
     count === 1 ? "1 bookmark" : `${count} bookmarks`;
 
-  emptyState.hidden = count > 0;
+  const hasTotalBookmarks = bookmarks.length > 0;
+  const hasMatches = filteredBookmarks.length > 0;
+
+  if (emptyState) {
+    emptyState.hidden = hasTotalBookmarks;
+  }
+
+  const searchEmptyElement =
+    searchEmptyState ||
+    document.getElementById("searchEmptyState") ||
+    document.getElementById("noResultsState") ||
+    document.getElementById("searchNoResults") ||
+    document.getElementById("emptySearchState");
+
+  if (searchEmptyElement) {
+    searchEmptyElement.hidden = !hasTotalBookmarks || hasMatches;
+  }
+
+  const activeClearBtn =
+    clearSearchButton ||
+    document.getElementById("clearSearchBtn") ||
+    document.getElementById("clearSearch") ||
+    document.getElementById("clearSearchButton") ||
+    document.getElementById("searchClear");
+
+  if (activeClearBtn) {
+    activeClearBtn.hidden = searchQuery.length === 0;
+  }
 }
 
 function createBookmarkCard(bookmark) {
@@ -145,28 +269,13 @@ function createBookmarkCard(bookmark) {
   removeButton.setAttribute("aria-label", `Remove ${bookmark.title}`);
 
   removeButton.addEventListener("click", () => {
-    removeBookmark(bookmark.id);
+    deleteBookmarkAndRefresh(bookmark.id);
   });
 
   actions.appendChild(removeButton);
   card.append(topRow, title, link, actions);
 
   return card;
-}
-
-function removeBookmark(bookmarkId) {
-  const previousBookmarks = bookmarks;
-
-  bookmarks = bookmarks.filter((bookmark) => bookmark.id !== bookmarkId);
-
-  if (!saveBookmarks()) {
-    // Keep the displayed list unchanged if saving failed.
-    bookmarks = previousBookmarks;
-    return;
-  }
-
-  renderBookmarks();
-  showMessage("Bookmark removed.");
 }
 
 bookmarkForm.addEventListener("submit", (event) => {
@@ -203,14 +312,10 @@ bookmarkForm.addEventListener("submit", (event) => {
     category,
   };
 
-  bookmarks = [newBookmark, ...bookmarks];
-
-  if (!saveBookmarks()) {
-    bookmarks = bookmarks.filter((bookmark) => bookmark.id !== newBookmark.id);
+  if (!addBookmarkAndRefresh(newBookmark)) {
     return;
   }
 
-  renderBookmarks();
   bookmarkForm.reset();
   titleInput.focus();
   showMessage("Bookmark saved.");

@@ -202,7 +202,10 @@ button {
 
 .primary-button:focus-visible,
 .brand:focus-visible,
-.bookmark-actions button:focus-visible {
+.bookmark-actions button:focus-visible,
+.search-clear-button:focus-visible,
+.search-bar-container > button:focus-visible,
+.clear-search-btn:focus-visible {
   outline: 3px solid rgb(52 116 94 / 35%);
   outline-offset: 3px;
 }
@@ -232,6 +235,79 @@ button {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ---------- Search & Filtering ---------- */
+
+.search-bar-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+  width: 100%;
+}
+
+.search-input-field {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 38px 10px 14px;
+  border: 1px solid #dce3dd;
+  border-radius: 10px;
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgb(34 55 44 / 3%);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.search-input-field::placeholder {
+  color: #a3ada7;
+}
+
+.search-input-field:focus {
+  border-color: #6fa58d;
+  box-shadow: 0 0 0 3px rgb(52 116 94 / 12%);
+}
+
+.search-clear-button,
+.search-bar-container > button {
+  position: absolute;
+  right: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.search-clear-button:hover,
+.search-bar-container > button:hover {
+  background: #dfe7e1;
+  color: var(--ink);
+}
+
+.results-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 750;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* ---------- Bookmark collection grid ---------- */
 
 .bookmark-grid {
   display: grid;
@@ -313,7 +389,10 @@ button {
   color: #a34a4a;
 }
 
-.empty-state {
+/* ---------- Empty states ---------- */
+
+.empty-state,
+.empty-search-state {
   display: grid;
   min-height: 235px;
   align-content: center;
@@ -337,17 +416,46 @@ button {
   font-size: 20px;
 }
 
-.empty-state h3 {
+.empty-search-state .empty-icon {
+  background: #edf1ee;
+  color: #63776d;
+}
+
+.empty-state h3,
+.empty-search-state h3 {
   margin: 0 0 6px;
   font-size: 14px;
 }
 
-.empty-state p {
+.empty-state p,
+.empty-search-state p {
   max-width: 260px;
   margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.empty-search-state p {
+  margin-bottom: 14px;
+}
+
+.empty-search-state .clear-search-btn,
+.empty-search-state button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.empty-search-state .clear-search-btn:hover,
+.empty-search-state button:hover {
+  border-color: #cbd8cf;
+  background: var(--green-soft);
 }
 
 .site-footer {
