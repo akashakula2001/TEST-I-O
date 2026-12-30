@@ -2,7 +2,6 @@
 const STORAGE_KEY = "bookmark-manager.bookmarks.v1";
 
 const DEFAULT_BOOKMARKS = [
-    
   {
     id: "default-google",
     title: "Google",
@@ -34,7 +33,6 @@ const DEFAULT_BOOKMARKS = [
     category: "General",
   },
 ];
-localStorage.removeItem(STORAGE_KEY);
 
 // Connect JavaScript to the elements in index.html.
 const bookmarkForm = document.getElementById("bookmarkForm");
@@ -45,12 +43,99 @@ const bookmarkList = document.getElementById("bookmarkList");
 const bookmarkCount = document.getElementById("bookmarkCount");
 const emptyState = document.getElementById("emptyState");
 const formMessage = document.getElementById("formMessage");
+const searchInput =
+  document.getElementById("searchInput") ||
+  document.getElementById("searchBookmarks") ||
+  document.getElementById("bookmarkSearch") ||
+  document.querySelector('input[type="search"]');
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+// Track active search filter state.
+let currentSearchQuery = "";
 
 // Load any bookmarks saved by this browser.
 let bookmarks = loadBookmarks();
 
 // Draw the saved bookmarks when the page opens.
 renderBookmarks();
+updateClearButtonVisibility();
+
+// Attach listeners to search input and clear button.
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    updateClearButtonVisibility();
+  });
+  searchInput.addEventListener("input", debounce(handleSearchInput, 300));
+  searchInput.addEventListener("search", () => {
+    updateClearButtonVisibility();
+    handleSearchInput(searchInput.value);
+  });
+}
+
+if (clearSearchBtn) {
+  clearSearchBtn.addEventListener("click", () => {
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.focus();
+    }
+    currentSearchQuery = "";
+    updateClearButtonVisibility();
+    renderBookmarks();
+  });
+}
+
+function updateClearButtonVisibility() {
+  if (clearSearchBtn) {
+    const hasValue = Boolean(searchInput && searchInput.value.length > 0);
+    clearSearchBtn.hidden = !hasValue;
+  }
+}
+
+function debounce(func, delay = 300) {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      func.apply(this, args);
+    }, delay);
+  };
+}
+
+function filterBookmarks(query) {
+  if (!query || typeof query !== "string") {
+    return bookmarks;
+  }
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) {
+    return bookmarks;
+  }
+
+  return bookmarks.filter((bookmark) => {
+    const title = (bookmark.title || "").toLowerCase();
+    const url = (bookmark.url || "").toLowerCase();
+    const category = (bookmark.category || "").toLowerCase();
+    return (
+      title.includes(normalizedQuery) ||
+      url.includes(normalizedQuery) ||
+      category.includes(normalizedQuery)
+    );
+  });
+}
+
+function handleSearchInput(event) {
+  const query =
+    event && event.target && typeof event.target.value === "string"
+      ? event.target.value
+      : typeof event === "string"
+      ? event
+      : searchInput
+      ? searchInput.value
+      : "";
+  currentSearchQuery = query;
+  updateClearButtonVisibility();
+  const filtered = filterBookmarks(query);
+  renderBookmarks(filtered);
+}
 
 function loadBookmarks() {
   try {
@@ -75,7 +160,8 @@ function saveBookmarks() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
     return true;
-  } catch (error) {
+  }
+  catch (error) {
     showMessage("Could not save bookmarks in this browser.", true);
     return false;
   }
@@ -95,15 +181,15 @@ function showMessage(message, isError = false) {
   formMessage.classList.toggle("error", isError);
 }
 
-function renderBookmarks() {
+function renderBookmarks(items = filterBookmarks(currentSearchQuery)) {
   // Clear the old cards before drawing the current saved list.
   bookmarkList.replaceChildren();
 
-  bookmarks.forEach((bookmark) => {
+  items.forEach((bookmark) => {
     bookmarkList.appendChild(createBookmarkCard(bookmark));
   });
 
-  const count = bookmarks.length;
+  const count = items.length;
   bookmarkCount.textContent =
     count === 1 ? "1 bookmark" : `${count} bookmarks`;
 
@@ -185,7 +271,8 @@ bookmarkForm.addEventListener("submit", (event) => {
 
   try {
     parsedUrl = new URL(rawUrl);
-  } catch (error) {
+  }
+  catch (error) {
     showMessage("Enter a valid website address.", true);
     return;
   }
