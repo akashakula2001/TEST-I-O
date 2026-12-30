@@ -89,6 +89,29 @@
           <p id="bookmarkCount" class="bookmark-count">0 bookmarks</p>
         </div>
 
+        <div class="search-container" role="search">
+          <label for="searchInput" class="visually-hidden">Search bookmarks</label>
+          <div class="search-box">
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search bookmarks..."
+              aria-label="Search bookmarks"
+              autocomplete="off"
+            >
+            <div id="clearButtonContainer" class="clear-button-container">
+              <button
+                type="button"
+                id="clearSearchBtn"
+                class="clear-search-button"
+                aria-label="Clear search"
+                hidden
+              >&times;</button>
+            </div>
+          </div>
+        </div>
+
         <div id="bookmarkList" class="bookmark-grid">
           <!-- JavaScript will add saved bookmark cards here. -->
         </div>
